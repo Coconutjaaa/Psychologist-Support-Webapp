@@ -12,6 +12,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "test": "node --test src/features/workspace/memo.test.ts",
     "format": "oxfmt"
   },
   "dependencies": {

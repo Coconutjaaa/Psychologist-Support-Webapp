@@ -43,7 +43,12 @@ export type KgNode = {
 export type KgEdge = [from: string, to: string, relation: string];
 
 /** A patient's whole Knowledge Graph. */
-export type KgGraph = { nodes: KgNode[]; edges: KgEdge[] };
+export type KgGraph = {
+  nodes: KgNode[];
+  edges: KgEdge[];
+  /** Updated MEMO graph when a MEMO-backed patient's KG is edited or deleted. */
+  memoGraph?: import("./features/workspace/memoHelpers").MemoGraph;
+};
 
 export type SessionRecord = { number: number; date: string; duration: number; summary: string; insight: string };
 
@@ -70,6 +75,8 @@ export type Patient = {
   sessions: SessionRecord[];
   nodes: KgNode[];
   edges: KgEdge[];
+  /** When present, this patient's workspace shows the MEMO graph + analysis tab instead of the legacy 4-column KG. */
+  memoGraph?: import("./features/workspace/memoHelpers").MemoGraph;
 };
 
 export type NewPatientInput = { name: string; age: number; occupation: string };

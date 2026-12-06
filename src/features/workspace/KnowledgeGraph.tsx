@@ -5,7 +5,7 @@ import { thaiDate } from "../../lib/date";
 import { downloadFile } from "../../lib/download";
 import { toneOf } from "../../lib/labels";
 import type { KgNode, Patient } from "../../types";
-import { columns, gridLayout, MIN_WIDTH, NODE_H, roundedPath, route, STAGE_H, type Box } from "./graphLayout";
+import { columns, gridLayout, MIN_WIDTH, NODE_H, roundedPath, route, stageHeightFor, type Box } from "./graphLayout";
 
 export type GraphView = "แผนผัง" | "ลำดับเวลา";
 
@@ -74,6 +74,7 @@ export default function KnowledgeGraph({ patient, selected, onSelect, session, o
   const relations = visibleEdges.filter(([from, to]) => from === detail.id || to === detail.id);
   const sessionNote = patient.sessions[sessionNumber - 1]?.insight;
   const stageWidth = Math.max(canvasWidth, MIN_WIDTH);
+  const stageHeight = stageHeightFor(visibleNodes);
   const grid = gridLayout(stageWidth);
   const boxOf = (node: KgNode): Box => ({ x: grid.left(node.col), y: grid.top(node.row), w: grid.nodeW, node });
   const edges = visibleEdges.map(([from, to, relation]) => {
@@ -103,9 +104,9 @@ export default function KnowledgeGraph({ patient, selected, onSelect, session, o
       {view === "แผนผัง" ? (
         <div className="graph-body">
           <div className="graph-canvas" ref={canvasRef}>
-            <div className="graph-stage" style={{ width: stageWidth, height: STAGE_H }}>
+            <div className="graph-stage" style={{ width: stageWidth, height: stageHeight }}>
               <div className="column-labels">{columns.map((label, col) => <span style={{ left: grid.left(col) + grid.nodeW / 2 }} key={label}>{label}</span>)}</div>
-              <svg className="connections" width={stageWidth} height={STAGE_H} aria-hidden="true">
+              <svg className="connections" width={stageWidth} height={stageHeight} aria-hidden="true">
                 <defs>{marker("kg-arrow", "#5d6878")}{marker("kg-arrow-active", "#183253")}{marker("kg-arrow-help", "#3f9b7d")}</defs>
                 {edges.map((edge) => (
                   <path key={edge.key} d={roundedPath(edge.points)} className={`edge ${edge.protective ? "protective" : ""} ${edge.active ? "active" : ""}`}

@@ -2,6 +2,7 @@
 // shortened (a real 50-minute session is much longer). A line quoted by a KG node sits at that node's `time` and
 // contains its quote, so the transcript view can tag it.
 import type { TranscriptLine } from "../../types";
+import { demoMemoGraph, memoTranscriptLines } from "../../features/workspace/memoKg";
 
 type Row = [time: string, speaker: TranscriptLine["speaker"], text: string];
 const C = "clinician";
@@ -287,5 +288,9 @@ export const seedTranscripts: Record<string, Record<number, TranscriptLine[]>> =
       ["45:50", C, "วันนี้มีเครื่องมือเพิ่มขึ้นแล้ว ทั้งความเข้าใจเรื่องอาการและการหายใจ"],
       ["46:30", P, "รู้สึกว่าควบคุมได้มากขึ้นกว่าเดิมเยอะ"],
     ),
+  },
+
+  sasha: {
+    1: memoTranscriptLines(demoMemoGraph),
   },
 };

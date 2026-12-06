@@ -2,6 +2,9 @@
 // way the backend's transcript processing (e.g. an LLM, checked by the clinician) would produce them. Fictional.
 // They say "ผู้รับคำปรึกษา" rather than a name, because the demo names can be changed in config.ts.
 import type { SessionSummary } from "../../types";
+import { demoMemoGraph, memoSessionSummary } from "../../features/workspace/memoKg";
+
+const sashaSummary = memoSessionSummary(demoMemoGraph, 1);
 
 export const seedSessionSummaries: Record<string, SessionSummary[]> = {
   a: [
@@ -170,4 +173,6 @@ export const seedSessionSummaries: Record<string, SessionSummary[]> = {
       nextFocus: "ทบทวนการเผชิญสถานการณ์บนรถไฟฟ้า และความคืบหน้าวิทยานิพนธ์",
     },
   ],
+
+  sasha: sashaSummary ? [sashaSummary] : [],
 };
