@@ -55,9 +55,9 @@ export default function MemoAnalysis({
 }
 
 const nodeColorByClass: Record<MemoNode["class"], string> = {
-  Session: "#87949c", Stage: "#a5afb5", Concern: "#2d8490", Reaction: "#d87883",
-  Situation: "#8a78a8", Coping: "#5d9b82", ClientFact: "#b08a44", Intervention: "#5c829c",
-  Plan: "#347d62", RiskItem: "#bd5c68",
+  Session: "#697780", Stage: "#9aa5ad", Concern: "#005a8d", Reaction: "#d55e00",
+  Situation: "#7e57c2", Coping: "#009e73", ClientFact: "#b97700", Intervention: "#277da1",
+  Plan: "#286b45", RiskItem: "#a50026",
 };
 
 function NodeMeta({ node, reason, onCite, onOpenTranscript }: { node: MemoNode; reason?: string } & NavProps) {
@@ -363,8 +363,8 @@ function ConcernGraph({ graph, concern, onCite, onOpenTranscript }: { graph: Mem
       nodes: shownNodes.map((node) => ({
         id: node.id,
         caption: `${classLabel[node.class]} · ${shortLabel(node)}`,
-        color: node.id === concern.id ? "#176b77" : nodeColorByClass[node.class],
-        size: node.id === concern.id ? 26 : 19,
+        color: node.id === concern.id ? "#003b59" : nodeColorByClass[node.class],
+        size: node.id === concern.id ? 30 : 23,
         selected: node.id === selectedNodeId,
       })),
       rels: shownEdges.map((edge, index) => ({
@@ -420,7 +420,7 @@ function ConcernGraph({ graph, concern, onCite, onOpenTranscript }: { graph: Mem
       </section>
       <aside className="memo-graph-aside" aria-label="Selected node properties and node color legend">
         <section className="memo-node-details">
-          <div className="memo-aside-heading"><span className="memo-node-swatch" style={{ background: selectedNode.id === concern.id ? "#176b77" : nodeColorByClass[selectedNode.class] }} />
+          <div className="memo-aside-heading"><span className="memo-node-swatch" style={{ background: selectedNode.id === concern.id ? "#003b59" : nodeColorByClass[selectedNode.class] }} />
             <div><h3>{classLabel[selectedNode.class]}</h3><small>{selectedNode.id}</small></div>
           </div>
           {nodeChip(selectedNode) && <span className="memo-node-chip">{nodeChip(selectedNode)}</span>}
@@ -437,7 +437,7 @@ function ConcernGraph({ graph, concern, onCite, onOpenTranscript }: { graph: Mem
           <ul>{(Object.keys(classLabel) as MemoNode["class"][]).filter((nodeClass) => nodeClass !== "Session" && nodeClass !== "Stage").map((nodeClass) => (
             <li key={nodeClass}><span className="memo-node-swatch" style={{ background: nodeColorByClass[nodeClass] }} />{classLabel[nodeClass]}</li>
           ))}</ul>
-          <p>The selected concern is shown in a darker teal.</p>
+          <p>The selected concern is shown in a darker shade.</p>
         </section>
       </aside>
     </div>
