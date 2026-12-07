@@ -1,4 +1,6 @@
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import type { NVL } from "@neo4j-nvl/base";
+import { InteractiveNvlWrapper } from "@neo4j-nvl/react";
 import Icon from "../../components/Icon";
 import {
   analyzeConcernCoverage,
@@ -51,6 +53,12 @@ export default function MemoAnalysis({
     </div>
   );
 }
+
+const nodeColorByClass: Record<MemoNode["class"], string> = {
+  Session: "#87949c", Stage: "#a5afb5", Concern: "#2d8490", Reaction: "#d87883",
+  Situation: "#8a78a8", Coping: "#5d9b82", ClientFact: "#b08a44", Intervention: "#5c829c",
+  Plan: "#347d62", RiskItem: "#bd5c68",
+};
 
 function NodeMeta({ node, reason, onCite, onOpenTranscript }: { node: MemoNode; reason?: string } & NavProps) {
   const firstTurn = [...(node.evidenceTurns ?? [])].filter(Number.isFinite).sort((a, b) => a - b)[0];
@@ -144,7 +152,7 @@ function ConcernCoverage({
         </span>
       </div>
       <div className="panel-body">
-        <ConcernGraph graph={graph} concern={focus} onCite={onCite} />
+        <ConcernGraph graph={graph} concern={focus} onCite={onCite} onOpenTranscript={onOpenTranscript} />
         <p className="muted-text memo-explainer">
           Checks whether the selected concern has complete clinical coverage across its{" "}
           <strong>Context</strong> (Situations), <strong>Reactions</strong> (physiological / emotional / behavioral),{" "}
@@ -313,27 +321,30 @@ function concernEdgeCount(graph: MemoGraph, nodeId: string) {
   return graph.edges.filter((edge) => edge.source === nodeId || edge.target === nodeId).length;
 }
 
-type GraphEntry = { node: MemoNode; depth: number };
-
-function ConcernGraph({ graph, concern, onCite }: { graph: MemoGraph; concern: MemoNode; onCite?: (nodeId: string) => void }) {
+function ConcernGraph({ graph, concern, onCite, onOpenTranscript }: { graph: MemoGraph; concern: MemoNode } & NavProps) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  const { entries, edges, width, height } = useMemo(() => {
+  const [selectedNodeId, setSelectedNodeId] = useState(concern.id);
+  const nvlRef = useRef<NVL | null>(null);
+  useEffect(() => {
+    setExpanded({});
+    setSelectedNodeId(concern.id);
+  }, [concern.id]);
+  const { nodes, rels } = useMemo(() => {
     const byId = new Map(graph.nodes.map((node) => [node.id, node]));
-    const visible = new Map<string, GraphEntry>([[concern.id, { node: concern, depth: 0 }]]);
+    const visible = new Set<string>([concern.id]);
     const adjacent = (id: string) => graph.edges.flatMap((edge) => {
       if (edge.source === id) return [edge.target];
       if (edge.target === id) return [edge.source];
       return [];
     });
     const addNeighbors = (id: string) => {
-      const parent = visible.get(id);
-      if (!parent) return false;
+      if (!visible.has(id)) return false;
       let changed = false;
       for (const nextId of adjacent(id)) {
         if (visible.has(nextId)) continue;
-        const node = byId.get(nextId);
-        if (!node) continue;
-        visible.set(nextId, { node, depth: parent.depth + 1 });
+        const neighbor = byId.get(nextId);
+        if (!neighbor || neighbor.class === "Session" || neighbor.class === "Stage") continue;
+        visible.add(nextId);
         changed = true;
       }
       return changed;
@@ -346,81 +357,96 @@ function ConcernGraph({ graph, concern, onCite }: { graph: MemoGraph; concern: M
         if (expanded[id] && id !== concern.id && addNeighbors(id)) changed = true;
       }
     }
-    const visibleIds = new Set(visible.keys());
-    const byDepth = new Map<number, GraphEntry[]>();
-    for (const entry of visible.values()) {
-      const layer = byDepth.get(entry.depth) ?? [];
-      layer.push(entry);
-      byDepth.set(entry.depth, layer);
-    }
-    const maxLayer = Math.max(1, ...[...byDepth.values()].map((layer) => layer.length));
-    const height = Math.max(360, maxLayer * 104 + 56);
-    const maxDepth = Math.max(0, ...byDepth.keys());
-    const width = 220 + maxDepth * 280;
-    const positions = new Map<string, { x: number; y: number }>();
-    for (const [depth, layer] of byDepth) {
-      layer.sort((a, b) => byFirstTurn(a.node, b.node));
-      layer.forEach((entry, i) => {
-        positions.set(entry.node.id, {
-          x: 110 + depth * 280,
-          y: depth === 0 ? height / 2 : ((i + 1) * height) / (layer.length + 1),
-        });
-      });
-    }
-    const shownEdges = graph.edges.filter((edge) => visibleIds.has(edge.source) && visibleIds.has(edge.target));
-    return { entries: [...visible.values()].map((entry) => ({ ...entry, ...positions.get(entry.node.id)! })), edges: shownEdges, width, height };
-  }, [graph, concern, expanded]);
+    const shownNodes = graph.nodes.filter((node) => visible.has(node.id) && node.class !== "Session" && node.class !== "Stage");
+    const shownEdges = graph.edges.filter((edge) => visible.has(edge.source) && visible.has(edge.target));
+    return {
+      nodes: shownNodes.map((node) => ({
+        id: node.id,
+        caption: `${classLabel[node.class]} · ${shortLabel(node)}`,
+        color: node.id === concern.id ? "#176b77" : nodeColorByClass[node.class],
+        size: node.id === concern.id ? 26 : 19,
+        selected: node.id === selectedNodeId,
+      })),
+      rels: shownEdges.map((edge, index) => ({
+        id: `memo-edge-${index}-${edge.source}-${edge.target}`,
+        from: edge.source,
+        to: edge.target,
+        type: edge.type,
+        caption: edgeLabel[edge.type],
+        color: "#9aabb4",
+      })),
+    };
+  }, [graph, concern, expanded, selectedNodeId]);
 
-  const entryById = new Map(entries.map((entry) => [entry.node.id, entry]));
   const toggle = (nodeId: string) => setExpanded((prev) => ({ ...prev, [nodeId]: !prev[nodeId] }));
+  const selectedNode = graph.nodes.find((node) => node.id === selectedNodeId) ?? concern;
+  const mouseEventCallbacks = useMemo(() => ({
+    onNodeClick: (node: { id: string }) => setSelectedNodeId(node.id),
+    onNodeDoubleClick: (node: { id: string }) => {
+      if (node.id !== concern.id) toggle(node.id);
+    },
+    onPan: true,
+    onZoomAndPan: true,
+    onDrag: true,
+  }), [concern.id, selectedNodeId]);
 
   return (
-    <section className="memo-graph-box" aria-label="Knowledge graph around the selected concern">
-      <div className="memo-graph-heading">
-        <div><h3>Knowledge graph links</h3><span>Double-click a linked node to show or hide its one-hop connections.</span></div>
-        <button type="button" className="memo-inline-link" onClick={() => onCite?.(concern.id)} disabled={!onCite}>Open concern in KG</button>
-      </div>
-      <div className="memo-graph-scroll">
-        <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} role="img" aria-label={`One-hop knowledge graph for ${nodeText(concern)}`}>
-          <defs><marker id="memo-graph-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#9aabb4" /></marker></defs>
-          {edges.map((edge, index) => {
-            const from = entryById.get(edge.source)!;
-            const to = entryById.get(edge.target)!;
-            const dx = to.x - from.x;
-            const dy = to.y - from.y;
-            const scale = Math.min(90 / Math.max(1, Math.abs(dx)), 31 / Math.max(1, Math.abs(dy)));
-            const x1 = from.x + dx * scale;
-            const y1 = from.y + dy * scale;
-            const x2 = to.x - dx * scale;
-            const y2 = to.y - dy * scale;
-            const label = edgeLabel[edge.type];
-            return <g key={`${edge.source}:${edge.type}:${edge.target}:${index}`}>
-              <line x1={x1} y1={y1} x2={x2} y2={y2} className="memo-graph-edge" markerEnd="url(#memo-graph-arrow)" />
-              <text x={(x1 + x2) / 2} y={(y1 + y2) / 2 - 4} className="memo-graph-edge-label">{label}</text>
-            </g>;
-          })}
-          {entries.map(({ node, x, y }) => {
-            const isConcern = node.id === concern.id;
-            const isExpanded = Boolean(expanded[node.id]);
-            const chip = nodeChip(node);
-            const label = nodeText(node);
-            return <g key={node.id} transform={`translate(${x},${y})`} role={isConcern ? undefined : "button"} tabIndex={isConcern ? undefined : 0}
-              aria-label={`${classLabel[node.class]}: ${label}. ${isConcern ? "Selected concern" : isExpanded ? "Double-click to collapse connections" : "Double-click to expand connections"}`}
-              className={`memo-graph-node ${isConcern ? "selected" : ""} ${isExpanded ? "expanded" : ""}`}
-              onDoubleClick={() => { if (!isConcern) toggle(node.id); }}
-              onKeyDown={(event) => { if (!isConcern && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); toggle(node.id); } }}>
-              <title>{`${classLabel[node.class]}${chip ? ` · ${chip}` : ""}: ${label}${isConcern ? "" : isExpanded ? " · double-click to collapse" : " · double-click to expand"}`}</title>
-              <rect x="-90" y="-31" width="180" height="62" rx="10" />
-              <text x="0" y="-8" className="memo-graph-class">{classLabel[node.class]}{chip ? ` · ${chip}` : ""}</text>
-              <text x="0" y="12" className="memo-graph-text">{label.length > 24 ? `${label.slice(0, 22)}…` : label}</text>
-              {!isConcern && <text x="0" y="25" className="memo-graph-action">{isExpanded ? "− double-click to collapse" : "+ double-click to expand"}</text>}
-            </g>;
-          })}
-        </svg>
-      </div>
-      <div className="memo-graph-legend"><span>{entries.length} nodes</span><span>{edges.length} links shown</span><span>Directed edges</span></div>
-    </section>
+    <div className="memo-graph-layout">
+      <section className="memo-graph-box" aria-label="Knowledge graph around the selected concern">
+        <div className="memo-graph-heading">
+          <div><h3>Knowledge graph links</h3><span>Click a node for details. Double-click to expand or collapse its connections.</span></div>
+          <div className="memo-graph-controls">
+            <button type="button" className="memo-inline-link" onClick={() => nvlRef.current?.fit(nodes.map((node) => node.id))}>Fit graph</button>
+            <button type="button" className="memo-inline-link" onClick={() => onCite?.(concern.id)} disabled={!onCite}>Open concern in KG</button>
+          </div>
+        </div>
+        <InteractiveNvlWrapper
+          ref={nvlRef}
+          className="memo-nvl-graph"
+          nodes={nodes}
+          rels={rels}
+          mouseEventCallbacks={mouseEventCallbacks}
+          nvlOptions={{
+            layout: "forceDirected",
+            renderer: "canvas",
+            initialZoom: 0.8,
+            disableTelemetry: true,
+            styling: { defaultNodeColor: "#6f9fa8", defaultRelationshipColor: "#9aabb4", selectedBorderColor: "#176b77" },
+          }}
+        />
+        <div className="memo-graph-legend"><span>{nodes.length} nodes</span><span>{rels.length} links shown</span><span>Knowledge graph layout</span></div>
+      </section>
+      <aside className="memo-graph-aside" aria-label="Selected node properties and node color legend">
+        <section className="memo-node-details">
+          <div className="memo-aside-heading"><span className="memo-node-swatch" style={{ background: selectedNode.id === concern.id ? "#176b77" : nodeColorByClass[selectedNode.class] }} />
+            <div><h3>{classLabel[selectedNode.class]}</h3><small>{selectedNode.id}</small></div>
+          </div>
+          {nodeChip(selectedNode) && <span className="memo-node-chip">{nodeChip(selectedNode)}</span>}
+          <dl className="memo-property-list">
+            {Object.entries(selectedNode.props).map(([key, value]) => (
+              <div key={key}><dt>{key}</dt><dd>{formatNodeProperty(value)}</dd></div>
+            ))}
+            <div><dt>evidenceTurns</dt><dd>{selectedNode.evidenceTurns.length ? selectedNode.evidenceTurns.map((turn) => `Turn ${turn}`).join(", ") : "None recorded"}</dd></div>
+          </dl>
+          <NodeMeta node={selectedNode} onCite={onCite} onOpenTranscript={onOpenTranscript} />
+        </section>
+        <section className="memo-color-legend">
+          <h3>Node colors</h3>
+          <ul>{(Object.keys(classLabel) as MemoNode["class"][]).filter((nodeClass) => nodeClass !== "Session" && nodeClass !== "Stage").map((nodeClass) => (
+            <li key={nodeClass}><span className="memo-node-swatch" style={{ background: nodeColorByClass[nodeClass] }} />{classLabel[nodeClass]}</li>
+          ))}</ul>
+          <p>The selected concern is shown in a darker teal.</p>
+        </section>
+      </aside>
+    </div>
   );
+}
+
+function formatNodeProperty(value: unknown): string {
+  if (Array.isArray(value)) return value.map((item) => typeof item === "string" ? item : JSON.stringify(item)).join(", ");
+  if (value && typeof value === "object") return JSON.stringify(value);
+  if (value === null || value === undefined || value === "") return "—";
+  return String(value);
 }
 
 // --- Intervention productivity --------------------------------------------
