@@ -32,7 +32,7 @@ export default function TranscriptModal({ patient, target, onClose }: { patient:
   // A KG node quotes the line at its own timestamp in its session.
   const quotedAt = (time: string) => patient.nodes.filter((node) => node.session === session && node.time === time);
   return (
-    <Modal wide title={`Transcript · Session ${session}`} subtitle={record && `${patient.name} · ${thaiDate(record.date)} · ${record.duration} นาที · ${record.summary}`} onClose={onClose}>
+    <Modal wide title={`Transcript · Session ${session}`} subtitle={record && `${patient.name} · ${record.date ? thaiDate(record.date) : "ไม่ระบุวันที่"} · ${record.duration !== undefined ? `${record.duration} นาที` : "ไม่ระบุระยะเวลา"} · ${record.summary}`} onClose={onClose}>
       <div className="modal-body">
         {!lines.data ? <LoadState resources={[lines]} compact /> : (
           <>

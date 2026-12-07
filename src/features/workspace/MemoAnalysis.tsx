@@ -7,6 +7,7 @@ import {
   analyzeInterventionProductivity,
   byFirstTurn,
   classLabel,
+  concernVisibleEdgeCount,
   domainLabel,
   edgeLabel,
   nodeChip,
@@ -55,10 +56,11 @@ export default function MemoAnalysis({
 }
 
 const nodeColorByClass: Record<MemoNode["class"], string> = {
-  Session: "#697780", Stage: "#9aa5ad", Concern: "#005a8d", Reaction: "#d55e00",
-  Situation: "#7e57c2", Coping: "#009e73", ClientFact: "#b97700", Intervention: "#277da1",
-  Plan: "#286b45", RiskItem: "#a50026",
+  Session: "#6cad83", Stage: "#dc90e0", Concern: "#a985a6", Reaction: "#5aa9d8",
+  Situation: "#22b95b", Coping: "#5cc3a6", ClientFact: "#f5a3ae", Intervention: "#adc723",
+  Plan: "#f27d48", RiskItem: "#dd5662",
 };
+const selectedConcernColor = "#71556f";
 
 function NodeMeta({ node, reason, onCite, onOpenTranscript }: { node: MemoNode; reason?: string } & NavProps) {
   const firstTurn = [...(node.evidenceTurns ?? [])].filter(Number.isFinite).sort((a, b) => a - b)[0];
@@ -124,7 +126,7 @@ function ConcernCoverage({
   const rank = (focus.props as { rank?: string }).rank;
   const domains = (focus.props as { domain?: string[] }).domain ?? [];
   const rankedConcerns = [...concerns].sort((a, b) =>
-    concernEdgeCount(graph, b.id) - concernEdgeCount(graph, a.id) || byFirstTurn(a, b),
+    concernVisibleEdgeCount(graph, b.id) - concernVisibleEdgeCount(graph, a.id) || byFirstTurn(a, b),
   );
   const concernRank = rankedConcerns.findIndex((n) => n.id === focus.id) + 1;
 
@@ -134,21 +136,21 @@ function ConcernCoverage({
         <h2>Concern coverage · {rankLabel[rank ?? "other"] ?? "concern"}</h2>
         {concerns.length > 1 && (
           <label className="memo-focus-picker">
-            <span>Concern · ranked by KG links</span>
+            <span>Concern · ranked by visible KG links</span>
             <select value={focus.id} onChange={(e) => onFocus(e.target.value)}>
               {rankedConcerns.map((c, i) => {
                 const r = (c.props as { rank?: string }).rank;
                 return (
                   <option key={c.id} value={c.id}>
-                    {`#${i + 1} · ${concernEdgeCount(graph, c.id)} links · ${rankLabel[r ?? "other"] ?? "other"} · ${nodeText(c).slice(0, 56)}`}
+                    {`#${i + 1} · ${concernVisibleEdgeCount(graph, c.id)} links · ${rankLabel[r ?? "other"] ?? "other"} · ${nodeText(c).slice(0, 56)}`}
                   </option>
                 );
               })}
             </select>
           </label>
         )}
-        <span className="memo-rank-badge" title="Number of knowledge graph edges connected directly to this concern">
-          KG rank {concernRank}/{concerns.length} · {concernEdgeCount(graph, focus.id)} links
+        <span className="memo-rank-badge" title="Direct links to visible graph nodes; Session and Stage nodes are excluded">
+          KG rank {concernRank}/{concerns.length} · {concernVisibleEdgeCount(graph, focus.id)} links
         </span>
       </div>
       <div className="panel-body">
@@ -317,10 +319,6 @@ function ConcernCoverage({
   );
 }
 
-function concernEdgeCount(graph: MemoGraph, nodeId: string) {
-  return graph.edges.filter((edge) => edge.source === nodeId || edge.target === nodeId).length;
-}
-
 function ConcernGraph({ graph, concern, onCite, onOpenTranscript }: { graph: MemoGraph; concern: MemoNode } & NavProps) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [selectedNodeId, setSelectedNodeId] = useState(concern.id);
@@ -363,7 +361,7 @@ function ConcernGraph({ graph, concern, onCite, onOpenTranscript }: { graph: Mem
       nodes: shownNodes.map((node) => ({
         id: node.id,
         caption: `${classLabel[node.class]} · ${shortLabel(node)}`,
-        color: node.id === concern.id ? "#003b59" : nodeColorByClass[node.class],
+        color: node.id === concern.id ? selectedConcernColor : nodeColorByClass[node.class],
         size: node.id === concern.id ? 30 : 23,
         selected: node.id === selectedNodeId,
       })),
@@ -400,6 +398,7 @@ function ConcernGraph({ graph, concern, onCite, onOpenTranscript }: { graph: Mem
             <button type="button" className="memo-inline-link" onClick={() => onCite?.(concern.id)} disabled={!onCite}>Open concern in KG</button>
           </div>
         </div>
+        {nodes.length === 1 && <p className="memo-graph-empty">No visible links for this concern. Its only connection is to a Session or Stage node, which is hidden here.</p>}
         <InteractiveNvlWrapper
           ref={nvlRef}
           className="memo-nvl-graph"
@@ -420,7 +419,7 @@ function ConcernGraph({ graph, concern, onCite, onOpenTranscript }: { graph: Mem
       </section>
       <aside className="memo-graph-aside" aria-label="Selected node properties and node color legend">
         <section className="memo-node-details">
-          <div className="memo-aside-heading"><span className="memo-node-swatch" style={{ background: selectedNode.id === concern.id ? "#003b59" : nodeColorByClass[selectedNode.class] }} />
+          <div className="memo-aside-heading"><span className="memo-node-swatch" style={{ background: selectedNode.id === concern.id ? selectedConcernColor : nodeColorByClass[selectedNode.class] }} />
             <div><h3>{classLabel[selectedNode.class]}</h3><small>{selectedNode.id}</small></div>
           </div>
           {nodeChip(selectedNode) && <span className="memo-node-chip">{nodeChip(selectedNode)}</span>}

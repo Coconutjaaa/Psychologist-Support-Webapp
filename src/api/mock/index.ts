@@ -4,6 +4,7 @@
 import { clinician, patients as demoPeople } from "../../config";
 import {
   applyLegacyEditToMemo,
+  memoToLegacy,
   memoSessionSummary,
   memoTranscriptLines,
   removeLegacyNodeFromMemo,
@@ -117,16 +118,26 @@ export function createMockApi(): Api {
       },
       async create(input) {
         const added = read<Patient[]>(keys.addedPatients, []);
+        const { memoGraph, ...profile } = input;
+        const graph = memoGraph ? memoToLegacy(memoGraph, 1) : { nodes: [], edges: [] };
+        const recap = memoGraph ? memoSessionSummary(memoGraph, 1) : null;
+        const session = memoGraph ? [{
+          number: 1,
+          summary: recap?.gist ?? "Imported MEMO session graph.",
+          insight: `Knowledge graph imported from ${String(memoGraph.meta.source ?? "JSON file")}; Session date, duration, and transcript were not provided in the result file.`,
+          transcriptAvailable: false,
+        }] : [];
         const patient: Patient = {
           id: `p-${Date.now()}`,
-          ...input,
+          ...profile,
           initials: initials(input.name),
           hn: `HN-${240060 + added.length}`,
           status: "นัดหมายใหม่",
           color: colors[(seedPatients.length + added.length) % colors.length],
-          sessions: [],
-          nodes: [],
-          edges: [],
+          sessions: session,
+          nodes: graph.nodes,
+          edges: graph.edges,
+          ...(memoGraph ? { memoGraph } : {}),
         };
         write(keys.addedPatients, [...added, patient]);
         return patient;
