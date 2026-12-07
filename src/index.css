@@ -679,6 +679,24 @@ button, select { cursor: pointer; }
 .memo-panel .panel-head { justify-content: space-between; }
 .memo-focus-picker { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
 .memo-focus-picker select { max-width: 320px; border: 1px solid var(--line); border-radius: 7px; background: white; padding: 4px 8px; font-size: 11px; color: var(--ink); }
+.memo-rank-badge { flex: 0 0 auto; padding: 4px 8px; border: 1px solid #c3d9de; border-radius: 99px; background: var(--teal-pale); color: var(--navy); font-size: 10px; font-weight: 650; }
+.memo-graph-box { margin-bottom: 14px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #fbfcfd; }
+.memo-graph-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.memo-graph-heading h3 { display: inline; margin: 0 8px 0 0; color: var(--ink); font-size: 12px; }
+.memo-graph-heading span { color: var(--muted); font-size: 10px; }
+.memo-graph-scroll { max-width: 100%; overflow: auto; }
+.memo-graph-scroll svg { display: block; max-width: none; }
+.memo-graph-edge { stroke: #aab9c0; stroke-width: 1.5; }
+.memo-graph-edge-label { fill: var(--muted); font-size: 9px; text-anchor: middle; paint-order: stroke; stroke: #fbfcfd; stroke-width: 5px; stroke-linejoin: round; }
+.memo-graph-node { cursor: pointer; outline: none; }
+.memo-graph-node rect { fill: white; stroke: #d8e1e5; stroke-width: 1.3; filter: drop-shadow(0 2px 3px rgb(35 53 66 / 8%)); transition: stroke .15s ease, fill .15s ease; }
+.memo-graph-node:hover rect, .memo-graph-node:focus rect { stroke: var(--teal); stroke-width: 2; }
+.memo-graph-node.selected rect { fill: var(--teal-pale); stroke: #72b8c3; stroke-width: 2; }
+.memo-graph-node.expanded:not(.selected) rect { fill: #f3f8f8; stroke: var(--teal); }
+.memo-graph-class { fill: var(--muted); font-size: 9px; font-weight: 650; text-anchor: middle; text-transform: uppercase; }
+.memo-graph-text { fill: var(--ink); font-size: 10px; font-weight: 600; text-anchor: middle; }
+.memo-graph-action { fill: #427884; font-size: 8px; text-anchor: middle; }
+.memo-graph-legend { display: flex; justify-content: flex-end; gap: 12px; padding: 6px 12px; border-top: 1px solid var(--line); color: var(--subtle); font-size: 9px; }
 .memo-coverage { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px; }
 .memo-count { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; background: var(--background); border-radius: 10px; }
 .memo-count-top { display: flex; align-items: baseline; gap: 10px; }
