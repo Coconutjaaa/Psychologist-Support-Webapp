@@ -407,7 +407,9 @@ function ConcernGraph({ graph, concern, onCite, onOpenTranscript }: { graph: Mem
           rels={rels}
           mouseEventCallbacks={mouseEventCallbacks}
           nvlOptions={{
-            layout: "forceDirected",
+            layout: "hierarchical",
+            disableWebWorkers: true,
+            layoutOptions: { direction: "down", packing: "stack" },
             renderer: "canvas",
             initialZoom: 0.8,
             disableTelemetry: true,
