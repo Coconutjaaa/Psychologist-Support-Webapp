@@ -15,6 +15,12 @@ export const ROW_PITCH = 96;
 export const STAGE_H = 350;
 export const MIN_WIDTH = 600;
 
+/** Total canvas height sized to fit every row plus bottom space for `.graph-hint`. */
+export function stageHeightFor(nodes: KgNode[]) {
+  const maxRow = Math.max(ROWS - 1, ...nodes.map((node) => node.row));
+  return Math.max(STAGE_H, ROW_TOP + maxRow * ROW_PITCH + NODE_H + 44);
+}
+
 // Nodes sit on a 4-column grid that stretches with the canvas; node boxes keep a fixed height so edges can attach to their sides.
 export function gridLayout(width: number) {
   const margin = 18;

@@ -12,8 +12,6 @@ import { columns, ROWS } from "./graphLayout";
 type EdgeDraft = { key: number; direction: "out" | "in"; other: string; relation: string };
 type Problem = { field: "label" | "position" | "quote" | "edges"; message: string };
 
-const rows = Array.from({ length: ROWS }, (_, index) => index);
-
 /**
  * Corrects one Knowledge Graph node when what was extracted from the transcript is wrong: its content, place in the
  * diagram, transcript evidence and every edge that touches it. Can also delete the node.
@@ -21,6 +19,8 @@ const rows = Array.from({ length: ROWS }, (_, index) => index);
 export default function NodeEditModal({ patient, node, onSave, onRemove, onClose }: {
   patient: Patient; node: KgNode; onSave: (node: KgNode, edges: KgEdge[]) => Promise<unknown>; onRemove: () => Promise<unknown>; onClose: () => void;
 }) {
+  const rowCount = Math.max(ROWS, ...patient.nodes.map((item) => item.row + 1));
+  const rows = Array.from({ length: rowCount }, (_, index) => index);
   const [label, setLabel] = useState(node.label);
   const [type, setType] = useState<NodeType>(node.type);
   const [category, setCategory] = useState(node.category);

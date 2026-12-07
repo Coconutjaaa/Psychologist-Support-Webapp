@@ -2,6 +2,12 @@
 // It plays the backend's part with localStorage so the demo works without a server. Keep its behaviour in line with
 // the contract in ../contract.ts: anything the UI relies on here, a real backend must do too.
 import { clinician, patients as demoPeople } from "../../config";
+import {
+  applyLegacyEditToMemo,
+  memoSessionSummary,
+  memoTranscriptLines,
+  removeLegacyNodeFromMemo,
+} from "../../features/workspace/memoHelpers";
 import { byDateTime, nowTime, todayIso } from "../../lib/date";
 import { initials } from "../../lib/labels";
 import type { Appointment, KgGraph, MoodLog, Note, Patient, PatientColor, PatientMessage, Preferences, Session, TranscriptUpload } from "../../types";
@@ -172,12 +178,22 @@ export function createMockApi(): Api {
         return upload;
       },
       async session(patientId, sessionNumber) {
-        if (!findPatient(patientId).sessions.some((item) => item.number === sessionNumber)) throw new ApiError("ไม่พบ Session นี้", 404);
-        return seedTranscripts[patientId]?.[sessionNumber] ?? [];
+        const patient = findPatient(patientId);
+        if (!patient.sessions.some((item) => item.number === sessionNumber)) throw new ApiError("ไม่พบ Session นี้", 404);
+        const seeded = seedTranscripts[patientId]?.[sessionNumber];
+        if (seeded) return seeded;
+        if (patient.memoGraph && sessionNumber === 1) return memoTranscriptLines(patient.memoGraph);
+        return [];
       },
       async summaries(patientId) {
-        findPatient(patientId);
-        return seedSessionSummaries[patientId] ?? [];
+        const patient = findPatient(patientId);
+        const seeded = seedSessionSummaries[patientId];
+        if (seeded) return seeded;
+        if (patient.memoGraph) {
+          const summary = memoSessionSummary(patient.memoGraph, 1);
+          return summary ? [summary] : [];
+        }
+        return [];
       },
     },
 
@@ -187,7 +203,7 @@ export function createMockApi(): Api {
         return askKg(findPatient(patientId), question);
       },
       async saveNode(patientId, node, edges) {
-        const { nodes, edges: current } = findPatient(patientId);
+        const { nodes, edges: current, memoGraph } = findPatient(patientId);
         if (!nodes.some((item) => item.id === node.id)) throw new ApiError("ไม่พบประเด็นนี้ใน Knowledge Graph", 404);
         if (!node.label.trim()) throw new ApiError("กรุณากรอกชื่อประเด็น", 400, "label");
         if (nodes.some((item) => item.id !== node.id && item.col === node.col && item.row === node.row)) throw new ApiError("ตำแหน่งนี้มีประเด็นอื่นอยู่แล้ว", 409, "position");
@@ -199,13 +215,18 @@ export function createMockApi(): Api {
         const graph: KgGraph = {
           nodes: nodes.map((item) => (item.id === node.id ? { ...node, editedAt: todayIso() } : item)),
           edges: [...current.filter(([from, to]) => from !== node.id && to !== node.id), ...edges],
+          ...(memoGraph ? { memoGraph: applyLegacyEditToMemo(memoGraph, node, edges) } : {}),
         };
         saveGraph(patientId, graph);
         return graph;
       },
       async removeNode(patientId, nodeId) {
-        const { nodes, edges } = findPatient(patientId);
-        const graph: KgGraph = { nodes: nodes.filter((item) => item.id !== nodeId), edges: edges.filter(([from, to]) => from !== nodeId && to !== nodeId) };
+        const { nodes, edges, memoGraph } = findPatient(patientId);
+        const graph: KgGraph = {
+          nodes: nodes.filter((item) => item.id !== nodeId),
+          edges: edges.filter(([from, to]) => from !== nodeId && to !== nodeId),
+          ...(memoGraph ? { memoGraph: removeLegacyNodeFromMemo(memoGraph, nodeId) } : {}),
+        };
         saveGraph(patientId, graph);
         return graph;
       },

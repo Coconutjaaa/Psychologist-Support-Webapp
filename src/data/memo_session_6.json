@@ -1,0 +1,309 @@
+{
+  "meta": {
+    "schema_version": "memo_hill_v1",
+    "source": "6.csv",
+    "pipeline": "v5",
+    "model": "qwen3.5-nothink",
+    "generated": "2026-12-06T15:40:23",
+    "reference_summary": "The patient has morning meetings once a week at work for which they need to make presentations. They get really nervous and even tune out of some presentations to focus on how they are feeling. The patient does not really hear what others are saying. When it is patient's turn to present, they are shaking and their voice is shaky too. The patient reads from bullet points as an outline. The patient felt fine doing presentations during college in front of 30 people. The patient has been experiencing this only in the past few weeks. The patient shared that their mom doesn't like to speak in public. The patient drinks very rarely. The patient has managed to control running out of the room and pushes through. They experience nervousness only when they are in the meeting room. The therapist assures to get a treatment setup in the next few days.",
+    "primary_topic": "anxiety",
+    "secondary_topic": "meeting-presentation",
+    "demo_curated": true
+  },
+  "nodes": [
+    {
+      "id": "session_1",
+      "class": "Session",
+      "props": {
+        "summary": "Sasha reports escalating physiological anxiety and performance impairment during her weekly morning work presentations, progressing from stomach butterflies and a racing heart to trembling hands and a shaky voice when speaking. She tunes out other presenters to focus on internal sensations, keeps her hands steady in her lap while reading from an outline, and pushes through despite fearing negative judgment from her boss and coworkers. Afterward she feels sad and disappointed, believing her boss regrets hiring her, though a supportive coworker helps her feel better. She contrasts this recent onset with calm college presentations, notes her mother also dislikes public speaking, and confirms she only drinks alcohol very rarely. The therapist validates the new meeting-specific nervousness and arranges a referral within days, which Sasha agrees to."
+      },
+      "evidenceTurns": []
+    },
+    {
+      "id": "s_exploration",
+      "class": "Stage",
+      "props": {
+        "name": "exploration",
+        "startTurn": 0,
+        "endTurn": 25
+      },
+      "evidenceTurns": []
+    },
+    {
+      "id": "s_insight",
+      "class": "Stage",
+      "props": {
+        "name": "insight",
+        "startTurn": 26,
+        "endTurn": 48
+      },
+      "evidenceTurns": []
+    },
+    {
+      "id": "s_action",
+      "class": "Stage",
+      "props": {
+        "name": "action",
+        "startTurn": 49,
+        "endTurn": 53
+      },
+      "evidenceTurns": []
+    },
+    {
+      "id": "sit_1",
+      "class": "Situation",
+      "props": {
+        "text": "Weekly morning work meetings (~10 team members) where she waits to present 6th or 7th in line.",
+        "temporality": "present"
+      },
+      "evidenceTurns": [4, 8, 10]
+    },
+    {
+      "id": "sit_2",
+      "class": "Situation",
+      "props": {
+        "text": "Morning commute to work anticipating the 9:00 a.m. meeting before entering the conference room.",
+        "temporality": "anticipated"
+      },
+      "evidenceTurns": [48]
+    },
+    {
+      "id": "conc_1",
+      "class": "Concern",
+      "props": {
+        "text": "Escalating physiological anxiety and performance impairment during weekly work presentations, fearing her performance looks poor to her boss.",
+        "domain": ["anxiety/stress", "work/school"],
+        "rank": "primary"
+      },
+      "evidenceTurns": [4, 10, 17]
+    },
+    {
+      "id": "conc_2",
+      "class": "Concern",
+      "props": {
+        "text": "Post-presentation sadness and disappointment driven by catastrophic thoughts that her boss regrets hiring her and believes she is failing in her role.",
+        "domain": ["mood", "self-esteem/identity"],
+        "rank": "secondary"
+      },
+      "evidenceTurns": [25, 40]
+    },
+    {
+      "id": "conc_3",
+      "class": "Concern",
+      "props": {
+        "text": "Worrying as the newest management team member that other coworkers are judging her negatively and questioning whether she can get it together.",
+        "domain": ["work/school", "relationships"],
+        "rank": "other"
+      },
+      "evidenceTurns": [46]
+    },
+    {
+      "id": "rxn_1",
+      "class": "Reaction",
+      "props": {
+        "text": "Experiences stomach butterflies, a racing heart, sweaty palms, trembling hands, and a shaky voice when it is her turn to speak.",
+        "channel": "physiological"
+      },
+      "evidenceTurns": [10, 17]
+    },
+    {
+      "id": "rxn_2",
+      "class": "Reaction",
+      "props": {
+        "text": "Zones out during colleagues' presentations while fixating on internal sensations, hides her hands in her lap, and stutters over her words.",
+        "channel": "behavioral"
+      },
+      "evidenceTurns": [10, 17, 44]
+    },
+    {
+      "id": "rxn_3",
+      "class": "Reaction",
+      "props": {
+        "text": "Feels consumed by sadness, self-disappointment, and lingering anxiety about her boss's evaluation after finishing the presentation.",
+        "channel": "emotional"
+      },
+      "evidenceTurns": [25, 40]
+    },
+    {
+      "id": "cop_1",
+      "class": "Coping",
+      "props": {
+        "text": "Keeps her trembling hands down in her lap and reads from a bulleted outline to get through her presentation."
+      },
+      "evidenceTurns": [17, 22]
+    },
+    {
+      "id": "cop_2",
+      "class": "Coping",
+      "props": {
+        "text": "Controls the urge to leave the meeting room and pushes through to complete her presentation."
+      },
+      "evidenceTurns": [44]
+    },
+    {
+      "id": "cop_3",
+      "class": "Coping",
+      "props": {
+        "text": "Receives encouragement from a supportive coworker who praises her presentation afterward, helping her feel better."
+      },
+      "evidenceTurns": [46]
+    },
+    {
+      "id": "cf_1",
+      "class": "ClientFact",
+      "props": {
+        "text": "Presented in front of ~30 people in college with good grades and no impairment; the intense anxiety began only in the last few weeks."
+      },
+      "evidenceTurns": [31]
+    },
+    {
+      "id": "cf_2",
+      "class": "ClientFact",
+      "props": {
+        "text": "Shares that her mother also dislikes public speaking and gets nervous in front of groups."
+      },
+      "evidenceTurns": [34, 38]
+    },
+    {
+      "id": "iv_1",
+      "class": "Intervention",
+      "props": {
+        "text": "Reflects how internal physical sensations pull her attention away from peers and how she holds her body still while reading from bullet points.",
+        "skill": "reflection"
+      },
+      "evidenceTurns": [11, 18, 20]
+    },
+    {
+      "id": "iv_2",
+      "class": "Intervention",
+      "props": {
+        "text": "Highlights the shift from acute nervousness to worry about boss judgment and contrasts this recent onset with her unimpaired college baseline.",
+        "skill": "interpretation"
+      },
+      "evidenceTurns": [26, 32]
+    },
+    {
+      "id": "iv_3",
+      "class": "Intervention",
+      "props": {
+        "text": "Validates the meeting-specific nervousness as a frightening new trigger and proposes setting up specialist treatment within the next few days.",
+        "skill": "direct guidance"
+      },
+      "evidenceTurns": [49]
+    },
+    {
+      "id": "iv_4",
+      "class": "Intervention",
+      "props": {
+        "text": "Expresses appreciation for Sasha spending this time together and notes the session has been helpful.",
+        "skill": "self-disclosure"
+      },
+      "evidenceTurns": [51]
+    },
+    {
+      "id": "plan_1",
+      "class": "Plan",
+      "props": {
+        "text": "Get set up with a treatment specialist within the next few days.",
+        "kind": "referral",
+        "status": "agreed"
+      },
+      "evidenceTurns": [49, 50]
+    },
+    {
+      "id": "risk_1",
+      "class": "RiskItem",
+      "props": {
+        "type": "substance",
+        "status": "denied"
+      },
+      "evidenceTurns": [41, 42]
+    }
+  ],
+  "edges": [
+    { "type": "HAS_STAGE", "source": "session_1", "target": "s_exploration", "props": {} },
+    { "type": "HAS_STAGE", "source": "session_1", "target": "s_insight", "props": {} },
+    { "type": "HAS_STAGE", "source": "session_1", "target": "s_action", "props": {} },
+
+    { "type": "CONTEXT_OF", "source": "sit_1", "target": "conc_1", "props": { "evidence_turns": [4, 8] } },
+    { "type": "CONTEXT_OF", "source": "sit_1", "target": "conc_3", "props": { "evidence_turns": [46] } },
+    { "type": "CONTEXT_OF", "source": "sit_2", "target": "conc_1", "props": { "evidence_turns": [48] } },
+    { "type": "CONTEXT_OF", "source": "sit_2", "target": "conc_2", "props": { "evidence_turns": [48] } },
+
+    { "type": "TRIGGERS", "source": "sit_1", "target": "rxn_1", "props": { "evidence_turns": [10] } },
+    { "type": "TRIGGERS", "source": "sit_1", "target": "rxn_2", "props": { "evidence_turns": [10, 17] } },
+
+    { "type": "MANIFESTS_AS", "source": "conc_1", "target": "rxn_1", "props": { "evidence_turns": [10, 17] } },
+    { "type": "MANIFESTS_AS", "source": "conc_1", "target": "rxn_2", "props": { "evidence_turns": [10, 17] } },
+    { "type": "MANIFESTS_AS", "source": "conc_2", "target": "rxn_3", "props": { "evidence_turns": [25, 40] } },
+
+    { "type": "LEADS_TO", "source": "rxn_1", "target": "rxn_2", "props": { "evidence_turns": [10, 17] } },
+    { "type": "LEADS_TO", "source": "rxn_2", "target": "rxn_3", "props": { "evidence_turns": [25, 40] } },
+
+    { "type": "MITIGATES", "source": "cop_1", "target": "rxn_2", "props": { "evidence_turns": [17] } },
+    { "type": "MITIGATES", "source": "cop_2", "target": "conc_1", "props": { "evidence_turns": [44] } },
+    { "type": "MITIGATES", "source": "cop_3", "target": "rxn_3", "props": { "evidence_turns": [46] } },
+    { "type": "MITIGATES", "source": "cop_3", "target": "conc_3", "props": { "evidence_turns": [46] } },
+
+    { "type": "ABOUT", "source": "cf_1", "target": "conc_1", "props": { "evidence_turns": [31] } },
+    { "type": "ABOUT", "source": "cf_2", "target": "conc_1", "props": { "evidence_turns": [34, 38] } },
+
+    { "type": "TARGETS", "source": "iv_1", "target": "rxn_1", "props": { "evidence_turns": [11, 18] } },
+    { "type": "TARGETS", "source": "iv_1", "target": "rxn_2", "props": { "evidence_turns": [11, 20] } },
+    { "type": "ELICITS", "source": "iv_1", "target": "cop_1", "props": { "evidence_turns": [17, 22] } },
+
+    { "type": "TARGETS", "source": "iv_2", "target": "conc_2", "props": { "evidence_turns": [26] } },
+    { "type": "TARGETS", "source": "iv_2", "target": "conc_1", "props": { "evidence_turns": [32] } },
+    { "type": "ELICITS", "source": "iv_2", "target": "cf_1", "props": { "evidence_turns": [31, 32] } },
+    { "type": "ELICITS", "source": "iv_2", "target": "cf_2", "props": { "evidence_turns": [34] } },
+
+    { "type": "TARGETS", "source": "iv_3", "target": "conc_1", "props": { "evidence_turns": [49] } },
+    { "type": "ELICITS", "source": "iv_3", "target": "plan_1", "props": { "evidence_turns": [49, 50] } },
+
+    { "type": "ADDRESSES", "source": "plan_1", "target": "conc_1", "props": { "evidence_turns": [49, 50] } },
+
+    { "type": "DISCUSSES", "source": "s_exploration", "target": "sit_1", "props": {} },
+    { "type": "DISCUSSES", "source": "s_exploration", "target": "conc_1", "props": {} },
+    { "type": "DISCUSSES", "source": "s_exploration", "target": "conc_2", "props": {} },
+    { "type": "DISCUSSES", "source": "s_exploration", "target": "rxn_1", "props": {} },
+    { "type": "DISCUSSES", "source": "s_exploration", "target": "rxn_2", "props": {} },
+    { "type": "DISCUSSES", "source": "s_exploration", "target": "cop_1", "props": {} },
+    { "type": "DISCUSSES", "source": "s_exploration", "target": "iv_1", "props": {} },
+    { "type": "DISCUSSES", "source": "s_insight", "target": "rxn_3", "props": {} },
+    { "type": "DISCUSSES", "source": "s_insight", "target": "conc_3", "props": {} },
+    { "type": "DISCUSSES", "source": "s_insight", "target": "cf_1", "props": {} },
+    { "type": "DISCUSSES", "source": "s_insight", "target": "cf_2", "props": {} },
+    { "type": "DISCUSSES", "source": "s_insight", "target": "iv_2", "props": {} },
+    { "type": "DISCUSSES", "source": "s_insight", "target": "risk_1", "props": {} },
+    { "type": "DISCUSSES", "source": "s_insight", "target": "cop_2", "props": {} },
+    { "type": "DISCUSSES", "source": "s_insight", "target": "cop_3", "props": {} },
+    { "type": "DISCUSSES", "source": "s_insight", "target": "sit_2", "props": {} },
+    { "type": "DISCUSSES", "source": "s_action", "target": "iv_3", "props": {} },
+    { "type": "DISCUSSES", "source": "s_action", "target": "plan_1", "props": {} },
+    { "type": "DISCUSSES", "source": "s_action", "target": "iv_4", "props": {} }
+  ],
+  "stages": [
+    {
+      "id": "s_exploration",
+      "name": "exploration",
+      "startTurn": 0,
+      "endTurn": 25,
+      "summary": "Sasha describes escalating physiological and behavioral anxiety during weekly morning presentations, keeping her hands in her lap while reading from an outline."
+    },
+    {
+      "id": "s_insight",
+      "name": "insight",
+      "startTurn": 26,
+      "endTurn": 48,
+      "summary": "Sasha explores post-presentation sadness and fear of boss/coworker judgment, contrasts recent onset with her calm college baseline, notes her mother's public speaking anxiety, denies substance coping, and identifies a supportive colleague."
+    },
+    {
+      "id": "s_action",
+      "name": "action",
+      "startTurn": 49,
+      "endTurn": 53,
+      "summary": "The therapist validates the frightening new trigger and arranges a treatment referral within a few days, which Sasha agrees to."
+    }
+  ],
+  "session_summary": "Sasha reports escalating physiological anxiety and performance impairment during her weekly morning work presentations, progressing from stomach butterflies and a racing heart to trembling hands and a shaky voice when speaking. She tunes out other presenters to focus on internal sensations, keeps her hands steady in her lap while reading from an outline, and pushes through despite fearing negative judgment from her boss and coworkers. Afterward she feels sad and disappointed, believing her boss regrets hiring her, though a supportive coworker helps her feel better. She contrasts this recent onset with calm college presentations, notes her mother also dislikes public speaking, and confirms she only drinks alcohol very rarely. The therapist validates the new meeting-specific nervousness and arranges a referral within days, which Sasha agrees to."
+}

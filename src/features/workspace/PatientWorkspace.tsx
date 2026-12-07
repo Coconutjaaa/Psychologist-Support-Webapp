@@ -8,14 +8,16 @@ import type { Appointment, KgChatMessage, KgEdge, KgGraph, KgNode, Patient, Tran
 import GraphTab from "./GraphTab";
 import KgChat from "./KgChat";
 import type { GraphView } from "./KnowledgeGraph";
+import MemoAnalysis from "./MemoAnalysis";
 import NodeEditModal from "./NodeEditModal";
 import NotesTab from "./NotesTab";
 import OverviewTab from "./OverviewTab";
 import SessionsTab from "./SessionsTab";
 import TranscriptModal, { type TranscriptTarget } from "./TranscriptModal";
 
-const tabs = ["ภาพรวม", "Sessions", "Knowledge Graph", "บันทึก"] as const;
-type Tab = (typeof tabs)[number];
+const legacyTabs = ["ภาพรวม", "Sessions", "Knowledge Graph", "บันทึก"] as const;
+const memoTabs = ["ภาพรวม", "Sessions", "Knowledge Graph", "Analysis", "บันทึก"] as const;
+type Tab = (typeof memoTabs)[number];
 
 /** One patient's case: header, KG chat, and the four tabs. Remounted (key = patient id) when switching patients. */
 export default function PatientWorkspace({ patient, appointment, chat, onChatChange, onSchedule, onShowList, onGraphChange }: {
@@ -29,6 +31,8 @@ export default function PatientWorkspace({ patient, appointment, chat, onChatCha
   const notes = useResource(() => api.notes.list(patient.id), [patient.id]);
   const uploads = useResource(() => api.transcripts.list(patient.id), [patient.id]);
   const [tab, setTab] = useState<Tab>("Knowledge Graph");
+  const isMemo = Boolean(patient.memoGraph);
+  const tabs = isMemo ? memoTabs : legacyTabs;
   // Graph state lives here so the chat and the Sessions tab can point the graph at a node or session.
   const [selected, setSelected] = useState(() => patient.nodes.find((node) => node.type === "อารมณ์")?.id ?? patient.nodes[0]?.id ?? "");
   const [session, setSession] = useState("ทั้งหมด");
@@ -98,6 +102,7 @@ export default function PatientWorkspace({ patient, appointment, chat, onChatCha
         {tab === "Knowledge Graph" && (
           <GraphTab ref={graphRef} patient={patient} selected={selected} onSelect={setSelected} session={session} onSession={setSession} view={view} onView={setView} onOpenTranscript={openTranscript} onUpload={chooseFile} onEdit={setEditingId} />
         )}
+        {tab === "Analysis" && patient.memoGraph && <MemoAnalysis graph={patient.memoGraph} onCite={showInGraph} onOpenTranscript={openTranscript} />}
         {tab === "บันทึก" && <NotesTab patientId={patient.id} notes={notes} />}
       </div>
       {transcript && <TranscriptModal patient={patient} target={transcript} onClose={() => setTranscript(null)} />}

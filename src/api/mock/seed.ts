@@ -1,8 +1,11 @@
 // Demo data for the mock backend. Everything is fictional; a real backend replaces all of it.
 import { patients } from "../../config";
+import { demoMemoGraph, memoToLegacy } from "../../features/workspace/memoKg";
 import { addDays, iso, nowTime } from "../../lib/date";
 import { initials } from "../../lib/labels";
 import type { Appointment, Highlights, MoodLog, Note, Patient, PatientMessage } from "../../types";
+
+const sashaLegacy = memoToLegacy(demoMemoGraph, 1);
 
 /** This patient's app ships with a sample chat, mood log and highlights; other accounts start empty. */
 export const DEMO_HISTORY_PATIENT_ID = "a";
@@ -72,6 +75,23 @@ export const seedPatients: Patient[] = [
     edges: [["crowd", "danger", "กระตุ้น"], ["danger", "panic", "ทำให้"], ["danger", "avoidtrain", "นำไปสู่"], ["deadline", "allnighter", "กดดันให้"], ["allnighter", "palpitation", "ส่งผลให้"], ["breathing", "panic", "ช่วยลด"]],
   },
   { id: "pim", name: patients.pim.name, initials: initials(patients.pim.name), age: 41, occupation: "เจ้าของร้านอาหาร", hn: "HN-240052", status: "นัดหมายใหม่", color: "purple", email: patients.pim.email, sessions: [], nodes: [], edges: [] },
+  {
+    id: "sasha", name: "คุณซาช่า", initials: "ซช", age: 31, occupation: "พนักงานบริษัท", hn: "HN-240061", status: "ควรติดตาม", color: "coral",
+    askExample: "Primary concern of Sasha?",
+    summary: {
+      symptom: "Presentation anxiety · physiological",
+      belief: "“My boss thinks I’m failing”",
+      beliefNote: "Catastrophic thought during meetings",
+      protective: "Referral agreed",
+      protectiveNote: "Treatment set up in the next few days",
+    },
+    sessions: [
+      { number: 1, date: "2026-12-06", duration: 50, summary: "Presentation anxiety · referral agreed", insight: "Session 1 (MEMO v3): primary concern is physiological anxiety during presentations; a referral plan was agreed." },
+    ],
+    nodes: sashaLegacy.nodes,
+    edges: sashaLegacy.edges,
+    memoGraph: demoMemoGraph,
+  },
 ];
 
 export function seedAppointments(today: Date): Appointment[] {
