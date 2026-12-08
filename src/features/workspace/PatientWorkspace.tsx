@@ -30,7 +30,7 @@ export default function PatientWorkspace({ patient, appointment, chat, onChatCha
   const run = useApiAction();
   const notes = useResource(() => api.notes.list(patient.id), [patient.id]);
   const uploads = useResource(() => api.transcripts.list(patient.id), [patient.id]);
-  const [tab, setTab] = useState<Tab>("Knowledge Graph");
+  const [tab, setTab] = useState<Tab>(patient.memoGraph ? "Analysis" : "Knowledge Graph");
   const isMemo = Boolean(patient.memoGraph);
   const tabs = isMemo ? memoTabs : legacyTabs;
   // Graph state lives here so the chat and the Sessions tab can point the graph at a node or session.
@@ -50,6 +50,7 @@ export default function PatientWorkspace({ patient, appointment, chat, onChatCha
   };
   const showSessionInGraph = (number: number) => { setSession(`Session ${number}`); setView("แผนผัง"); setTab("Knowledge Graph"); };
   const openTranscript = (number: number, highlight?: string) => setTranscript({ session: number, highlight });
+  const transcriptAvailable = !patient.memoGraph || Object.keys(patient.memoGraph.transcript).length > 0;
   const upload = (file: File) =>
     run(() => api.transcripts.upload(patient.id, file), (saved: TranscriptUpload) => {
       uploads.mutate((list) => [saved, ...list]);
@@ -100,9 +101,9 @@ export default function PatientWorkspace({ patient, appointment, chat, onChatCha
         {tab === "ภาพรวม" && <OverviewTab patient={patient} appointment={appointment} onSchedule={onSchedule} onOpenTranscript={(number) => setTranscript({ session: number })} />}
         {tab === "Sessions" && <SessionsTab patient={patient} uploads={uploads} onUpload={chooseFile} onOpenTranscript={(number) => setTranscript({ session: number })} onOpenUpload={(item) => setTranscript({ upload: item })} onShowInGraph={showSessionInGraph} />}
         {tab === "Knowledge Graph" && (
-          <GraphTab ref={graphRef} patient={patient} selected={selected} onSelect={setSelected} session={session} onSession={setSession} view={view} onView={setView} onOpenTranscript={openTranscript} onUpload={chooseFile} onEdit={setEditingId} />
+          <GraphTab ref={graphRef} patient={patient} selected={selected} onSelect={setSelected} session={session} onSession={setSession} view={view} onView={setView} onOpenTranscript={transcriptAvailable ? openTranscript : undefined} onUpload={chooseFile} onEdit={setEditingId} />
         )}
-        {tab === "Analysis" && patient.memoGraph && <MemoAnalysis graph={patient.memoGraph} onCite={showInGraph} onOpenTranscript={openTranscript} />}
+        {tab === "Analysis" && patient.memoGraph && <MemoAnalysis graph={patient.memoGraph} onCite={showInGraph} onOpenTranscript={transcriptAvailable ? openTranscript : undefined} />}
         {tab === "บันทึก" && <NotesTab patientId={patient.id} notes={notes} />}
       </div>
       {transcript && <TranscriptModal patient={patient} target={transcript} onClose={() => setTranscript(null)} />}

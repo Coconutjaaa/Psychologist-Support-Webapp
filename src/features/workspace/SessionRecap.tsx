@@ -27,13 +27,14 @@ export default function SessionRecap({ patient, onOpenTranscript }: { patient: P
   const summaries = useResource(() => api.transcripts.summaries(patient.id), [patient.id]);
   const [expanded, setExpanded] = useState<number[]>(() => sessions.slice(-1).map((item) => item.number));
   const toggle = (number: number) => setExpanded((list) => (list.includes(number) ? list.filter((item) => item !== number) : [...list, number]));
-  const minutes = sessions.reduce((sum, item) => sum + item.duration, 0);
+  const knownDurations = sessions.filter((item) => item.duration !== undefined);
+  const minutes = knownDurations.reduce((sum, item) => sum + (item.duration ?? 0), 0);
 
   return (
     <section className="panel span-all">
       <div className="panel-head">
         <h2>สรุป Session</h2>
-        {sessions.length > 0 && <span className="chip chip-muted">{sessions.length} ครั้ง · รวม {totalTime(minutes)}</span>}
+        {sessions.length > 0 && <span className="chip chip-muted">{sessions.length} ครั้ง · {knownDurations.length ? `${knownDurations.length === sessions.length ? "รวม" : "ทราบระยะเวลา"} ${totalTime(minutes)}` : "ไม่ทราบระยะเวลา"}</span>}
       </div>
       {!sessions.length && <p className="empty-note">ยังไม่มี Session · อัปโหลด Transcript หลังการพูดคุยครั้งแรกเพื่อเริ่มสรุป</p>}
       {sessions.length > 0 && !summaries.data && <div className="panel-body"><LoadState resources={[summaries]} compact /></div>}
@@ -46,7 +47,7 @@ export default function SessionRecap({ patient, onOpenTranscript }: { patient: P
           <article className={`recap-row ${latest ? "latest" : ""}`} key={item.number}>
             <span className="session-num">S{item.number}</span>
             <div className="recap-copy">
-              <small>Session {item.number} · {thaiDate(item.date)} · {item.duration} นาที{latest && " · ล่าสุด"}</small>
+              <small>Session {item.number}{item.date ? ` · ${thaiDate(item.date)}` : " · ไม่ระบุวันที่"}{item.duration !== undefined ? ` · ${item.duration} นาที` : " · ไม่ระบุระยะเวลา"}{latest && " · ล่าสุด"}</small>
               <p className="recap-insight">{withoutSessionPrefix(item.insight)}</p>
               {summary && <p className="recap-gist">{summary.gist}</p>}
               {summaries.data && !summary && <p className="recap-gist muted-text">ยังไม่มีสรุปของ Session นี้ · ระบบจะสรุปเมื่อประมวลผล Transcript เสร็จ</p>}
@@ -73,7 +74,8 @@ export default function SessionRecap({ patient, onOpenTranscript }: { patient: P
               )}
             </div>
             <div className="recap-side">
-              <button className="text-button" onClick={() => onOpenTranscript(item.number)}>เปิด Transcript <Icon name="arrow" size={15} /></button>
+              {item.transcriptAvailable !== false && <button className="text-button" onClick={() => onOpenTranscript(item.number)}>เปิด Transcript <Icon name="arrow" size={15} /></button>}
+              {item.transcriptAvailable === false && <small className="muted-text">ไฟล์ JSON ไม่มี Transcript</small>}
             </div>
           </article>
         );

@@ -13,6 +13,7 @@ import {
   memoSessionSummary,
   memoToLegacy,
   memoTranscriptLines,
+  parseMemoGraphJson,
   parseCsv,
   removeLegacyNodeFromMemo,
   type MemoEdge,
@@ -22,6 +23,23 @@ import {
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dataDir = resolve(here, "../../data");
+
+test("parseMemoGraphJson imports one validated MEMO session without inventing transcript data", () => {
+  const source = JSON.stringify({
+    meta: { schema_version: "memo_hill_v1", source: "session.csv" },
+    nodes: [
+      { id: "session_1", class: "Session", props: { summary: "Session summary" }, evidenceTurns: [] },
+      { id: "conc_1", class: "Concern", props: { rank: "primary", text: "Concern text" }, evidenceTurns: [4] },
+    ],
+    edges: [{ type: "DISCUSSES", source: "session_1", target: "conc_1" }],
+  });
+  const graph = parseMemoGraphJson(source);
+  assert.equal(graph.nodes.length, 2);
+  assert.equal(graph.edges[0]?.type, "DISCUSSES");
+  assert.deepEqual(graph.transcript, {});
+  assert.throws(() => parseMemoGraphJson(JSON.stringify({ meta: { schema_version: "other" }, nodes: [], edges: [] })), /memo_hill_v1/);
+  assert.throws(() => parseMemoGraphJson(JSON.stringify({ meta: { schema_version: "memo_hill_v1" }, nodes: [{ id: "conc_1", class: "Concern", props: {}, evidenceTurns: [] }], edges: [] })), /exactly one session/);
+});
 
 function loadBundledMemoGraph(): MemoGraph {
   const rawJson = JSON.parse(readFileSync(resolve(dataDir, "memo_session_6.json"), "utf8")) as {

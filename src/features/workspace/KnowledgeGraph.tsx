@@ -12,7 +12,7 @@ export type GraphView = "แผนผัง" | "ลำดับเวลา";
 /** The Knowledge Graph card: a node diagram with an evidence panel (where the selected node can be edited), or a session timeline. */
 export default function KnowledgeGraph({ patient, selected, onSelect, session, onSession, view, onView, onOpenTranscript, onUpload, onEdit }: {
   patient: Patient; selected: string; onSelect: (id: string) => void; session: string; onSession: (session: string) => void;
-  view: GraphView; onView: (view: GraphView) => void; onOpenTranscript: (session: number, nodeId?: string) => void; onUpload: () => void;
+  view: GraphView; onView: (view: GraphView) => void; onOpenTranscript?: (session: number, nodeId?: string) => void; onUpload: () => void;
   onEdit: (nodeId: string) => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -137,9 +137,9 @@ export default function KnowledgeGraph({ patient, selected, onSelect, session, o
             </div>
             {detail.editedAt && <p className="edited-note"><Icon name="check" size={13} />แก้ไขโดยนักจิตวิทยา · {thaiDate(detail.editedAt)}</p>}
             {detail.score && <div className="trend-pill"><Icon name="arrow" size={15} />{detail.score}</div>}
-            <div className="evidence-label"><span>หลักฐานจากบทสนทนา</span><small>Session {detail.session} · {detail.time}</small></div>
+            <div className="evidence-label"><span>{onOpenTranscript ? "หลักฐานจากบทสนทนา" : "คำอธิบายจาก Knowledge Graph"}</span><small>Session {detail.session} · {detail.time}</small></div>
             <blockquote>{detail.quote}</blockquote>
-            <button className="text-button" onClick={() => onOpenTranscript(detail.session, detail.id)}>เปิด Transcript <Icon name="arrow" size={15} /></button>
+            {onOpenTranscript && <button className="text-button" onClick={() => onOpenTranscript(detail.session, detail.id)}>เปิด Transcript <Icon name="arrow" size={15} /></button>}
             {relations.length > 0 && (
               <>
                 <div className="evidence-label relations-label"><span>ความสัมพันธ์ใน KG</span><small>{relations.length}</small></div>
@@ -160,9 +160,9 @@ export default function KnowledgeGraph({ patient, selected, onSelect, session, o
             <div className="timeline-row" key={item.number}>
               <span className="timeline-dot"><Icon name={index === latest - 1 ? "check" : "clock"} size={15} /></span>
               <div>
-                <small>{thaiDate(item.date, { day: "numeric", month: "short" })} · Session {item.number}</small>
+                <small>{item.date ? `${thaiDate(item.date, { day: "numeric", month: "short" })} · ` : "วันที่ไม่ระบุ · "}Session {item.number}</small>
                 <strong>{item.summary}</strong>
-                <button className="text-button" onClick={() => onOpenTranscript(item.number)}>เปิด Transcript <Icon name="arrow" size={15} /></button>
+                {onOpenTranscript && <button className="text-button" onClick={() => onOpenTranscript(item.number)}>เปิด Transcript <Icon name="arrow" size={15} /></button>}
               </div>
             </div>
           ))}

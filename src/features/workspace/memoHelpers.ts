@@ -36,6 +36,52 @@ export type MemoGraph = {
   transcript: Record<number, TranscriptTurn>;
 };
 
+const MEMO_NODE_CLASSES: MemoNodeClass[] = ["Session", "Stage", "Concern", "Reaction", "Situation", "Coping", "ClientFact", "Intervention", "Plan", "RiskItem"];
+const MEMO_EDGE_TYPES: MemoEdgeType[] = ["HAS_STAGE", "DISCUSSES", "MANIFESTS_AS", "CONTEXT_OF", "MITIGATES", "ADDRESSES", "TRIGGERS", "LEADS_TO", "ABOUT", "TARGETS", "ELICITS"];
+
+/** Parse the supported one-session MEMO pipeline JSON without deriving or rewriting its graph. */
+export function parseMemoGraphJson(json: string): MemoGraph {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(json);
+  } catch {
+    throw new Error("This file is not valid JSON.");
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("The JSON root must be an object.");
+  const root = parsed as Record<string, unknown>;
+  const meta = root.meta;
+  if (!meta || typeof meta !== "object" || Array.isArray(meta) || (meta as Record<string, unknown>).schema_version !== "memo_hill_v1") {
+    throw new Error("Expected a MEMO memo_hill_v1 result file.");
+  }
+  if (!Array.isArray(root.nodes) || root.nodes.length === 0) throw new Error("The result file must contain graph nodes.");
+  if (!Array.isArray(root.edges)) throw new Error("The result file must contain an edges array.");
+
+  const ids = new Set<string>();
+  const nodes = root.nodes.map((value, index): MemoNode => {
+    if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error(`Node ${index + 1} is invalid.`);
+    const node = value as Record<string, unknown>;
+    if (typeof node.id !== "string" || !node.id.trim() || ids.has(node.id)) throw new Error(`Node ${index + 1} has a missing or duplicate id.`);
+    if (typeof node.class !== "string" || !MEMO_NODE_CLASSES.includes(node.class as MemoNodeClass)) throw new Error(`Node ${node.id} has an unsupported class.`);
+    if (!node.props || typeof node.props !== "object" || Array.isArray(node.props)) throw new Error(`Node ${node.id} has invalid props.`);
+    if (!Array.isArray(node.evidenceTurns) || !node.evidenceTurns.every((turn) => Number.isInteger(turn) && turn >= 0)) throw new Error(`Node ${node.id} has invalid evidenceTurns.`);
+    ids.add(node.id);
+    return { id: node.id, class: node.class as MemoNodeClass, props: { ...(node.props as Record<string, unknown>) }, evidenceTurns: [...node.evidenceTurns] as number[] };
+  });
+  const sessions = nodes.filter((node) => node.class === "Session");
+  if (sessions.length !== 1) throw new Error("Import exactly one session per new case.");
+  if (!nodes.some((node) => node.class === "Concern")) throw new Error("The result file must contain at least one Concern node.");
+
+  const edges = root.edges.map((value, index): MemoEdge => {
+    if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error(`Edge ${index + 1} is invalid.`);
+    const edge = value as Record<string, unknown>;
+    if (typeof edge.type !== "string" || !MEMO_EDGE_TYPES.includes(edge.type as MemoEdgeType)) throw new Error(`Edge ${index + 1} has an unsupported relationship type.`);
+    if (typeof edge.source !== "string" || typeof edge.target !== "string" || !ids.has(edge.source) || !ids.has(edge.target)) throw new Error(`Edge ${index + 1} refers to a missing node.`);
+    const props = edge.props && typeof edge.props === "object" && !Array.isArray(edge.props) ? { ...(edge.props as Record<string, unknown>) } : undefined;
+    return { type: edge.type as MemoEdgeType, source: edge.source, target: edge.target, ...(props ? { props } : {}) };
+  });
+  return { meta: { ...(meta as Record<string, unknown>) }, nodes, edges, transcript: {} };
+}
+
 // --- English labels --------------------------------------------------------
 
 export const classLabel: Record<MemoNodeClass, string> = {
@@ -373,6 +419,17 @@ export type ConcernCoverageResult = {
   cells: { label: string; count: number; empty: string; rule: string }[];
   missing: { label: string; count: number; empty: string; rule: string }[];
 };
+
+/** Counts concern links that can be rendered in the Analysis graph (Session and Stage are hidden there). */
+export function concernVisibleEdgeCount(graph: MemoGraph, nodeId: string) {
+  const visibleNodeIds = new Set(graph.nodes
+    .filter((node) => node.class !== "Session" && node.class !== "Stage")
+    .map((node) => node.id));
+  return graph.edges.filter((edge) =>
+    (edge.source === nodeId && visibleNodeIds.has(edge.target)) ||
+    (edge.target === nodeId && visibleNodeIds.has(edge.source)),
+  ).length;
+}
 
 export function analyzeConcernCoverage(graph: MemoGraph, focusId?: string): ConcernCoverageResult {
   const concerns = graph.nodes.filter((n) => n.class === "Concern");

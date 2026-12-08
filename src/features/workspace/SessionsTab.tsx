@@ -22,9 +22,9 @@ export default function SessionsTab({ patient, uploads, onUpload, onOpenTranscri
       {[...patient.sessions].reverse().map((item) => (
         <article className="session-card" key={item.number}>
           <span className="session-num">S{item.number}</span>
-          <div className="session-copy"><strong>Session {item.number} · {thaiDate(item.date)}</strong><small>{item.duration} นาที</small><p>{item.summary}</p></div>
+          <div className="session-copy"><strong>Session {item.number}{item.date ? ` · ${thaiDate(item.date)}` : " · ไม่ระบุวันที่"}</strong><small>{item.duration !== undefined ? `${item.duration} นาที` : "ไม่ระบุระยะเวลา"}</small><p>{item.summary}</p></div>
           <div className="session-actions">
-            <button className="secondary-button" onClick={() => onOpenTranscript(item.number)}><Icon name="file" size={16} />เปิด Transcript</button>
+            {item.transcriptAvailable !== false ? <button className="secondary-button" onClick={() => onOpenTranscript(item.number)}><Icon name="file" size={16} />เปิด Transcript</button> : <small className="muted-text">ไฟล์ JSON ไม่มี Transcript</small>}
             <button className="text-button" onClick={() => onShowInGraph(item.number)}>ดูใน Knowledge Graph <Icon name="arrow" size={15} /></button>
           </div>
         </article>

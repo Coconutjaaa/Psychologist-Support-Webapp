@@ -26,9 +26,9 @@ export default function OverviewTab({ patient, appointment, onSchedule, onOpenTr
           <div><dt>อายุ</dt><dd>{patient.age} ปี</dd></div>
           <div><dt>อาชีพ</dt><dd>{patient.occupation}</dd></div>
           <div><dt>เลขประจำตัว</dt><dd>{patient.hn}</dd></div>
-          <div><dt>เริ่มรับคำปรึกษา</dt><dd>{patient.sessions[0] ? thaiDate(patient.sessions[0].date) : "ยังไม่เริ่ม"}</dd></div>
+          <div><dt>เริ่มรับคำปรึกษา</dt><dd>{patient.sessions[0] ? patient.sessions[0].date ? thaiDate(patient.sessions[0].date) : "ไม่ระบุวันที่" : "ยังไม่เริ่ม"}</dd></div>
           <div><dt>จำนวน Session</dt><dd>{patient.sessions.length} ครั้ง</dd></div>
-          <div><dt>Session ล่าสุด</dt><dd>{last ? thaiDate(last.date) : "-"}</dd></div>
+          <div><dt>Session ล่าสุด</dt><dd>{last ? last.date ? thaiDate(last.date) : "ไม่ระบุวันที่" : "-"}</dd></div>
         </dl>
       </section>
       {features.appointments && (

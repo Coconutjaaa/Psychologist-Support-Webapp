@@ -142,7 +142,7 @@ export function askKg(patient: Patient, question: string): RagAnswer {
     const related = nodes.filter((node) => node.session === sessionNo || node.since === sessionNo);
     const fresh = nodes.filter((node) => node.since === sessionNo && sessionNo > 1);
     return answer(
-      `Session ${sessionNo} (${thaiDate(record.date)}): ${record.summary}`,
+      `Session ${sessionNo}${record.date ? ` (${thaiDate(record.date)})` : ""}: ${record.summary}`,
       lines(record.insight, fresh.length > 0 && `ประเด็นใหม่: ${fresh.map((node) => node.label).join(", ")}`),
       related, related.filter((node) => node.session === sessionNo));
   }

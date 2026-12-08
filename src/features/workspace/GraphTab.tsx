@@ -27,7 +27,7 @@ export default function GraphTab({ ref, ...graphProps }: Props) {
           </article>
           <article className="summary-card">
             <span className="summary-icon summary-blue"><Icon name="calendar" /></span>
-            <div><small>อัปเดตล่าสุด</small><strong>Session {last.number} · {thaiDate(last.date)}</strong><p>อัปเดตผ่าน Transcript</p></div>
+            <div><small>อัปเดตล่าสุด</small><strong>Session {last.number}{last.date ? ` · ${thaiDate(last.date)}` : " · ไม่ระบุวันที่"}</strong><p>{last.transcriptAvailable === false ? "Imported graph" : "อัปเดตผ่าน Transcript"}</p></div>
           </article>
         </div>
       )}

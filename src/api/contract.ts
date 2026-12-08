@@ -48,7 +48,7 @@ export interface Api {
   patients: {
     /** GET /patients → Patient[] (the clinician's caseload, including each Knowledge Graph) */
     list(): Promise<Patient[]>;
-    /** POST /patients `{ name, age, occupation }` → Patient. The server assigns id, hn, initials, color and status. */
+    /** POST /patients `{ name, age, occupation, memoGraph? }` → Patient. Persist `memoGraph` when supplied; the server assigns id, hn, initials, color and status. */
     create(input: NewPatientInput): Promise<Patient>;
   };
   appointments: {

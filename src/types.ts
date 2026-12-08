@@ -50,7 +50,7 @@ export type KgGraph = {
   memoGraph?: import("./features/workspace/memoHelpers").MemoGraph;
 };
 
-export type SessionRecord = { number: number; date: string; duration: number; summary: string; insight: string };
+export type SessionRecord = { number: number; date?: string; duration?: number; summary: string; insight: string; transcriptAvailable?: boolean };
 
 export type PatientStatus = "ควรติดตาม" | "ปกติ" | "นัดหมายใหม่";
 export type PatientColor = "coral" | "mint" | "blue" | "purple";
@@ -79,7 +79,13 @@ export type Patient = {
   memoGraph?: import("./features/workspace/memoHelpers").MemoGraph;
 };
 
-export type NewPatientInput = { name: string; age: number; occupation: string };
+export type NewPatientInput = {
+  name: string;
+  age: number;
+  occupation: string;
+  /** Optional single-session MEMO graph imported from a memo_hill_v1 JSON result. */
+  memoGraph?: import("./features/workspace/memoHelpers").MemoGraph;
+};
 
 /** A transcript file uploaded by the clinician and waiting to be processed into the Knowledge Graph. */
 export type TranscriptUpload = { id: string; name: string; size: number; date: string; text?: string };
